@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     stages {
-        /*
+        
         stage('Build') {
             agent {
                 docker {
@@ -18,7 +18,7 @@ pipeline {
             sh 'npm ci'
             sh 'npm run build'
              }
-        }*/
+        }
         stage('Test') {
             agent {
                 docker {
