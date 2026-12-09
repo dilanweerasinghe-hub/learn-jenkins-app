@@ -35,13 +35,13 @@ pipeline {
             stage('E2E') {
             agent {
                 docker {
-                    image 'docker pull mcr.microsoft.com/playwright:v1.64.1-noble'
+                    image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                     reuseNode true
                 }
             }
         steps {
             echo 'Hello this is the test stage!'
-            sh 'npm install -g serv'
+            sh 'npm install -g serve'
             sh 'serve -s build'
             sh 'npx playwright test'
         }
