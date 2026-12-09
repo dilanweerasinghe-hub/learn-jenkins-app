@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     stages {
+        /*
         stage('Build') {
             agent {
                 docker {
@@ -17,7 +18,7 @@ pipeline {
             sh 'npm ci'
             sh 'npm run build'
              }
-        }
+        }*/
         stage('Test') {
             agent {
                 docker {
@@ -30,8 +31,26 @@ pipeline {
             sh 'npm test'
         }
         }
+
+            stage('E2E') {
+            agent {
+                docker {
+                    image 'docker pull mcr.microsoft.com/playwright:v1.64.1-noble'
+                    reuseNode true
+                }
+            }
+        steps {
+            echo 'Hello this is the test stage!'
+            sh 'npm install -g serv'
+            sh 'serve -s build'
+            sh 'npx playwright test'
+        }
+        }
     }
     post {
+        /*
+        hello this is a comment
+        */
         always {
             junit 'test-results/junit.xml'
         }
