@@ -37,12 +37,13 @@ pipeline {
                 docker {
                     image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                     reuseNode true
+                    
                 }
             }
         steps {
             echo 'Hello this is the test stage!'
-            sh 'npm install -g serve'
-            sh 'serve -s build'
+            sh 'npm install serve'
+            sh 'node_modules/.bin/serve -s build'
             sh 'npx playwright test'
         }
         }
