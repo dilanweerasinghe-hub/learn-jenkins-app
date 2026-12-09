@@ -43,7 +43,8 @@ pipeline {
         steps {
             echo 'Hello this is the test stage!'
             sh 'npm install serve'
-            sh 'node_modules/.bin/serve -s build'
+            sh 'node_modules/.bin/serve -s build &'
+            sh 'sleep 10' 
             sh 'npx playwright test'
         }
         }
