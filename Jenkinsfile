@@ -2,61 +2,88 @@ pipeline {
     agent any
 
     stages {
-        
+
         stage('Build') {
             agent {
                 docker {
                     image 'node:18-alpine'
                     reuseNode true
+                }
+            }
+            steps {
+                sh '''
+                    ls -la
+                    node --version
+                    npm --version
+                    npm ci
+                    npm run build
+                    ls -la
+                '''
             }
         }
-        steps {
-            echo 'Hello, this is a docker image'
-            sh 'ls -la'
-            sh 'node --version'
-            sh 'npm --version'
-            sh 'npm ci'
-            sh 'npm run build'
-             }
+
+        stage('Tests') {
+            parallel {
+                stage('Unit tests') {
+                    agent {
+                        docker {
+                            image 'node:18-alpine'
+                            reuseNode true
+                        }
+                    }
+
+                    steps {
+                        sh '''
+                            #test -f build/index.html
+                            npm test
+                        '''
+                    }
+                    post {
+                        always {
+                            junit 'jest-results/junit.xml'
+                        }
+                    }
+                }
+
+                stage('E2E') {
+                    agent {
+                        docker {
+                            image 'mcr.microsoft.com/playwright:v1.39.0-jammy'
+                            reuseNode true
+                        }
+                    }
+
+                    steps {
+                        sh '''
+                            npm install serve
+                            node_modules/.bin/serve -s build &
+                            sleep 10
+                            npx playwright test  --reporter=html
+                        '''
+                    }
+
+                    post {
+                        always {
+                            publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, keepAll: false, reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Playwright HTML Report', reportTitles: '', useWrapperFileDirectly: true])
+                        }
+                    }
+                }
+            }
         }
-        stage('Test') {
+
+        stage('Deploy') {
             agent {
                 docker {
                     image 'node:18-alpine'
                     reuseNode true
                 }
             }
-        steps {
-            echo 'Hello this is the test stage!'
-            sh 'npm test'
-        }
-        }
-
-            stage('E2E') {
-            agent {
-                docker {
-                    image 'mcr.microsoft.com/playwright:v1.64.1-noble'
-                    reuseNode true
-                    
-                }
+            steps {
+                sh '''
+                    npm install netlify-cli
+                    node_modules/.bin/netlify --version
+                '''
             }
-        steps {
-            echo 'Hello this is the test stage!'
-            sh 'npm install serve'
-            sh 'node_modules/.bin/serve -s build &'
-            sh 'sleep 10' 
-            sh 'npx playwright test'
-        }
-        }
-    }
-    post {
-        /*
-        hello this is a comment
-        */
-        always {
-            junit 'test-results/junit.xml'
         }
     }
 }
-
-
