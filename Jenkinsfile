@@ -23,8 +23,8 @@ pipeline {
                 }
             }
             steps {
-                withCredentials([usernamePassword(credentialsId: 'my-aws', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
-                // some block
+                withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
+                
                 sh 'aws --version'
                 sh 'echo "Hello S3!" > index.html'
                 sh 'aws s3 cp index.html s3://learn-jenkins-121220206/index.html'
