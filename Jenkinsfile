@@ -15,23 +15,6 @@ pipeline {
             }
         }
 
-        stage('AWS') {
-            agent {
-                docker {
-                    image 'amazon/aws-cli'
-                    args "--entrypoint=''"
-                }
-            }
-            steps {
-                withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
-                
-                sh 'aws --version'
-                sh 'echo "Hello S3!" > index.html'
-                sh 'aws s3 cp index.html s3://learn-jenkins-121220206/index.html'
-                }
-            }
-        }
-
         stage('Build') {
             agent {
                 docker {
@@ -50,6 +33,7 @@ pipeline {
                 '''
             }
         }
+
 
         stage('Tests') {
             parallel {
@@ -74,7 +58,9 @@ pipeline {
                     }
                 }
 
-                stage('E2E') {
+
+
+        stage('E2E') {
                     agent {
                         docker {
                             image 'my-playwright'
@@ -96,6 +82,27 @@ pipeline {
                             publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, keepAll: false, reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Local E2E', reportTitles: '', useWrapperFileDirectly: true])
                         }
                     }
+                }
+            }
+        }
+
+        stage('AWS') {
+            agent {
+                docker {
+                    image 'amazon/aws-cli'
+                    args "--entrypoint=''"
+                    reuseNode true 
+                }
+            }
+
+            environment {
+                AWS_S3_BUCKET = 'learn-jenkins-121220206'
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
+                
+                sh 'aws --version'
+                sh 'aws s3 sync build s3://$AWS_S3_BUCKET'
                 }
             }
         }
