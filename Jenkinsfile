@@ -146,7 +146,7 @@ pipeline {
             }
 
             environment {
-                CI_ENVIRONMENT_URL = 'YOUR NETLIFY SITE URL'
+                CI_ENVIRONMENT_URL = 'https://lambent-alpaca-edfabb.netlify.app'
             }
 
             steps {
