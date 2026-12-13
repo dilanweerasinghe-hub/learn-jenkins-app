@@ -5,6 +5,7 @@ pipeline {
         NETLIFY_SITE_ID = '8861042c-9bc9-40d6-9428-1de5e5dae47d'
         NETLIFY_AUTH_TOKEN = credentials('netlify-token')
         REACT_APP_VERSION = "1.0.$BUILD_ID"
+        AWS_DEFAULT_REGION = "eu-west-2"
     }
 
     stages {
