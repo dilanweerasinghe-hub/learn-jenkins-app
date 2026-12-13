@@ -1,14 +1,14 @@
 pipeline {
     agent any
 
-environment {
-    REACT_APP_VERSION = "1.0.$BUILD_ID"
-    APP_NAME = 'learnjenkinsapp'
-    AWS_DEFAULT_REGION = 'eu-west-2'
-    AWS_ECS_CLUSTER = 'Devcluster'
-    AWS_ECS_SERVICE_PROD = 'LearnJenkinsApp-TaskDefinition-Prod-service-Prod'
-    AWS_ECS_TD_PROD = 'LearnJenkinsApp-TaskDefinition-Prod'
-}
+    environment {
+        REACT_APP_VERSION = "1.0.$BUILD_ID"
+        APP_NAME = 'learnjenkinsapp'
+        AWS_DEFAULT_REGION = 'eu-west-2'
+        AWS_ECS_CLUSTER = 'Devcluster'
+        AWS_ECS_SERVICE_PROD = 'LearnJenkinsApp-TaskDefinition-Prod-service-Prod'
+        AWS_ECS_TD_PROD = 'LearnJenkinsApp-TaskDefinition-Prod'
+    }
 
     stages {
 
@@ -32,10 +32,16 @@ environment {
         }
 
 
-               stage('Deploy to AWS') {
+        stage('Build Docker image') {
+            steps {
+                sh 'docker build -t $APP_NAME:$REACT_APP_VERSION .'
+            }
+        }
+
+        stage('Deploy to AWS') {
             agent {
                 docker {
-                    image 'amazon/aws-cli'
+                    image 'my-aws-cli'
                     args "--entrypoint=''"
                     reuseNode true 
                 }
@@ -45,9 +51,9 @@ environment {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
                 
-                sh 'aws --version'
-                sh 'aws ecs register-task-definition --cli-input-json file://task-definition-prod.json'
-                sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:3'
+                    sh 'aws --version'
+                    sh 'aws ecs register-task-definition --cli-input-json file://task-definition-prod.json'
+                    sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:3'
                 }
             }
         }
