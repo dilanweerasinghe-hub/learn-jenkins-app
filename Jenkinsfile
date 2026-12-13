@@ -1,20 +1,36 @@
 pipeline {
     agent any
 
-    environment {
-        NETLIFY_SITE_ID = '8861042c-9bc9-40d6-9428-1de5e5dae47d'
-        NETLIFY_AUTH_TOKEN = credentials('netlify-token')
-        REACT_APP_VERSION = "1.0.$BUILD_ID"
-        AWS_DEFAULT_REGION = "eu-west-2"
-    }
+environment {
+    REACT_APP_VERSION = "1.0.$BUILD_ID"
+    APP_NAME = 'learnjenkinsapp'
+    AWS_DEFAULT_REGION = 'eu-west-2'
+    AWS_ECS_CLUSTER = 'Devcluster'
+    AWS_ECS_SERVICE_PROD = 'LearnJenkinsApp-TaskDefinition-Prod-service-Prod'
+    AWS_ECS_TD_PROD = 'LearnJenkinsApp-TaskDefinition-Prod'
+}
 
     stages {
 
-        stage('Docker') {
+        stage('Build') {
+            agent {
+                docker {
+                    image 'node:18-alpine'
+                    reuseNode true
+                }
+            }
             steps {
-                sh 'docker build -t my-playwright .'
+                sh '''
+                    ls -la
+                    node --version
+                    npm --version
+                    npm ci
+                    npm run build
+                    ls -la
+                '''
             }
         }
+
 
                stage('Deploy to AWS') {
             agent {
@@ -36,24 +52,7 @@ pipeline {
             }
         }
 
-        stage('Build') {
-            agent {
-                docker {
-                    image 'node:18-alpine'
-                    reuseNode true
-                }
-            }
-            steps {
-                sh '''
-                    ls -la
-                    node --version
-                    npm --version
-                    npm ci
-                    npm run build
-                    ls -la
-                '''
-            }
-        }
+
     }
 }
  

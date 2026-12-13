@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Playwright image') {
+            steps {
+                sh 'docker build -f ci/Dockerfile -t my-playwright .'
+            }
+        }
+
+        stage('Build AWS CLI image') {
+            steps {
+                sh 'docker build -f ci/Dockerfile.aws-cli -t my-aws-cli .'
+            }
+        }
+    }
+}
