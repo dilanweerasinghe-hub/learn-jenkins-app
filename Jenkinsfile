@@ -35,6 +35,13 @@ pipeline {
 
 
         stage('Build Docker image') {
+            agent {
+                docker {
+                    image 'my-aws-cli'
+                    args "--entrypoint=''"
+                    reuseNode true
+                }
+            }
             steps {
             withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
                 sh 'docker build -t $AWS_DOCKER_REGISTRY/$APP_NAME:$REACT_APP_VERSION .'
