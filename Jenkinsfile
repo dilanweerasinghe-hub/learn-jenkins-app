@@ -38,7 +38,7 @@ pipeline {
             agent {
                 docker {
                     image 'my-aws-cli'
-                    args "-u root --entrypoint=''"
+                    args "-u root --entrypoint='' -v /var/run/docker.sock:/var/run/docker.sock"
                     reuseNode true
                 }
             }
