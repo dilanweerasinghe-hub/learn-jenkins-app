@@ -8,6 +8,8 @@ pipeline {
         AWS_ECS_CLUSTER = 'Devcluster'
         AWS_ECS_SERVICE_PROD = 'LearnJenkinsApp-TaskDefinition-Prod-service-Prod'
         AWS_ECS_TD_PROD = 'LearnJenkinsApp-TaskDefinition-Prod'
+        AWS_DOCKER_REGISTRY = '588408535763.dkr.ecr.eu-west-2.amazonaws.com'
+
     }
 
     stages {
@@ -34,7 +36,9 @@ pipeline {
 
         stage('Build Docker image') {
             steps {
-                sh 'docker build -t $APP_NAME:$REACT_APP_VERSION .'
+                sh 'docker build -t $AWS_DOCKER_REGISTRY/$APP_NAME:$REACT_APP_VERSION .'
+                sh 'aws ecr get-login-password  | docker login --username AWS --password-stdin  $AWS_DOCKER_REGISTRY
+                sh 'docker push $AWS_DOCKER_REGISTRY/$APP_NAME:$REACT_APP_VERSION'
             }
         }
 
@@ -54,6 +58,7 @@ pipeline {
                     sh 'aws --version'
                     sh 'aws ecs register-task-definition --cli-input-json file://task-definition-prod.json'
                     sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:3'
+                    sh 'aws ecs wait services-stable --cluster $AWS_ECS_CLUSTER --services $AWS_ECS_SERVICE_PROD'
                 }
             }
         }
