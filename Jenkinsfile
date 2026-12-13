@@ -68,7 +68,7 @@ pipeline {
                 
                     sh 'aws --version'
                     sh 'aws ecs register-task-definition --cli-input-json file://task-definition-prod.json'
-                    sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:7'
+                    sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:10'
                     sh 'aws ecs wait services-stable --cluster $AWS_ECS_CLUSTER --services $AWS_ECS_SERVICE_PROD'
                 }
             }
