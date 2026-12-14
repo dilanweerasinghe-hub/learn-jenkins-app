@@ -43,7 +43,7 @@ pipeline {
                 }
             }
             steps {
-            withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
+              withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
                 sh 'env | grep "^DOCKER_" || true'
                 sh 'docker info'
                 sh 'docker build -t $AWS_DOCKER_REGISTRY/$APP_NAME:$REACT_APP_VERSION .'
@@ -58,26 +58,32 @@ pipeline {
                 docker {
                     image 'my-aws-cli'
                     args "--entrypoint=''"
-                    reuseNode true 
+                    reuseNode true
                 }
             }
 
-
             steps {
-                withCredentials([usernamePassword(credentialsId: 'AWS-Access-key', passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
-                
-                    sh 'aws --version'
-                    sh 'aws ecs register-task-definition --cli-input-json file://task-definition-prod.json'
-                    sh 'aws ecs update-service --cluster Devcluster --service LearnJenkinsApp-TaskDefinition-Prod-service-Prod --task-definition LearnJenkinsApp-TaskDefinition-Prod:10'
-                    sh 'aws ecs wait services-stable --cluster $AWS_ECS_CLUSTER --services $AWS_ECS_SERVICE_PROD'
+                withCredentials([usernamePassword(
+                    credentialsId: 'AWS-Access-key',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID'
+                )]) {
+                    sh '''
+                        aws --version
+
+                        sed -i "s/#APP_VERSION#/$REACT_APP_VERSION/g" task-definition-prod.json
+
+                        LATEST_TD_REVISION=$(aws ecs register-task-definition --cli-input-json file://task-definition-prod.json | jq '.taskDefinition.revision')
+
+                        aws ecs update-service --cluster $AWS_ECS_CLUSTER --service $AWS_ECS_SERVICE_PROD --task-definition $AWS_ECS_TD_PROD:$LATEST_TD_REVISION
+
+                        aws ecs wait services-stable --cluster $AWS_ECS_CLUSTER --services $AWS_ECS_SERVICE_PROD
+                    '''
                 }
             }
         }
-
-
     }
 }
- 
 
 
 
